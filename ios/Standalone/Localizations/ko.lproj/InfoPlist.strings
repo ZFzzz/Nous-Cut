@@ -1,0 +1,4 @@
+"NSMicrophoneUsageDescription" = "Nous Cut은 음성 입력에 마이크를 사용합니다.";
+"NSPhotoLibraryAddUsageDescription" = "Nous Cut은 내보낸 프로젝트를 사진 보관함에 저장합니다.";
+"NSPhotoLibraryUsageDescription" = "Nous Cut은 편집할 사진과 영상을 선택하기 위해 사진 보관함에 접근합니다.";
+"NSSpeechRecognitionUsageDescription" = "Nous Cut은 음성을 편집 지시로 변환합니다.";

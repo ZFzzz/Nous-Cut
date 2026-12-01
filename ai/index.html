@@ -1,0 +1,340 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1,minimum-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+  <meta name="theme-color" content="#0a0a0a">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="Nous Cut">
+  <title>Nous Cut</title>
+  <link rel="icon" href="/logo.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="/apple-touch-icon.png">
+  <link rel="stylesheet" href="/style.css">
+  <script src="/app.js" type="module"></script>
+</head>
+<body>
+  <header class="header">
+    <div class="brand"><img src="/logo.svg" width="32" height="32" alt=""><span>Nous Cut</span></div>
+    <button class="text-button header-link" id="settings" type="button" aria-haspopup="dialog"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 17h16M8 4v6m8 4v6"/></svg>模型设置</button>
+  </header>
+  <main id="main">
+    <div id="creation">
+    <section id="welcome" class="welcome">
+      <h1>想剪什么？</h1>
+      <p>发一条参考视频，或选素材告诉我怎么剪。</p>
+      <div class="start-actions">
+        <button class="start-card start-primary" id="start-assets" type="button">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg><span>上传素材</span>
+        </button>
+        <button class="start-card" id="start-reference" type="button">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="3"/><path d="m10 9 5 3-5 3Z"/></svg><span>上传参考视频</span>
+        </button>
+      </div>
+    </section>
+    <section id="work" aria-label="当前作品" hidden>
+      <div class="project-bar">
+        <button class="text-button" id="leave" type="button" aria-label="返回草稿箱">‹</button>
+        <div class="mode-switch" id="mode-switch"><button type="button" data-mode="free">自由剪辑</button><button type="button" data-mode="ai" aria-pressed="true">对话剪辑</button></div>
+        <div class="project-name">
+          <button class="text-button" id="rename" type="button" title="修改草稿名称"></button>
+          <span class="hint" id="saved">已保存</span>
+        </div>
+        <button class="accent" id="export" type="button">导出</button>
+      </div>
+      <div class="preview" id="preview" hidden>
+        <div id="preview-placeholder" class="preview-placeholder"><img id="preview-cover" alt="" hidden><button type="button" class="subtle" id="preview-generate">生成预览</button></div>
+        <div id="ai-processing" class="ai-processing" hidden>
+          <div class="processing-actions"><span>AI 剪辑中</span><button type="button" id="ai-later">稍后再来</button><button type="button" id="ai-cancel">打断</button></div>
+          <div class="ai-particles" aria-hidden="true"></div>
+          <div class="processing-frame" aria-hidden="true"><div class="processing-image"><img id="processing-cover" alt="" hidden><i class="processing-reticle"></i><i class="processing-scan"></i></div></div>
+          <div class="ai-operation"><strong id="ai-stage">正在理解指令</strong><small id="ai-stage-detail">ANALYZE / INTENT</small><div id="ai-tool-effects" class="ai-tool-effects"></div></div>
+        </div>
+        <video id="player" playsinline preload="auto" aria-label="成片预览"></video><button class="preview-play" type="button" id="preview-play" aria-label="播放预览" hidden>▶</button>
+        <div id="inline-player" hidden></div>
+        <section id="question-card" hidden aria-labelledby="question-title"><div class="question-head"><small id="question-request"></small><button type="button" id="question-rewrite">改写</button></div><strong id="question-title" aria-live="polite"></strong><div id="question-choices"></div></section>
+        <div id="trial-controls" class="trial-controls" hidden>
+          <div class="trial-top"><strong>试剪完成</strong><span id="trial-operations" class="hint"></span></div>
+          <div class="actions"><button class="subtle" type="button" id="trial-open">▶ 预览试剪</button><button class="subtle" type="button" id="trial-original">看原画面</button><button class="subtle" type="button" data-trial="discard">放弃</button><button class="accent" type="button" data-trial="apply">应用</button></div>
+          <button class="text-button" type="button" data-trial="rebase" id="trial-rebase" hidden>按当前画面重算</button>
+        </div>
+      </div>
+      <div class="shot-bar" id="shot-bar" hidden>
+        <div><h1 id="work-title">镜头</h1><span id="count"></span></div>
+        <div class="actions">
+          <button class="subtle" id="batch-fill" type="button" aria-haspopup="dialog">批量替换</button>
+          <button class="subtle" id="undo" type="button" hidden>撤销</button>
+          <button class="subtle" id="render" type="button">预览</button>
+        </div>
+      </div>
+      <div id="timeline" class="timeline" hidden><span id="timeline-time">00:00 / 00:00</span><input id="playhead" aria-label="时间轴播放位置" type="range" min="0" max="0" value="0" step="0.01"><button type="button" class="text-button" id="timeline-add">＋</button></div>
+      <div class="shots" id="shots"></div>
+      <div id="audio-tracks" class="audio-tracks" hidden></div>
+      <div class="shot-tools" id="shot-tools" role="group" aria-label="已选素材操作" hidden>
+        <div id="manual-tools" class="manual-tools"></div>
+        <button class="subtle" id="replace-shot" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 8h14m-4-4 4 4-4 4m4 4H5m4-4-4 4 4 4"/></svg>替换</button>
+        <button class="subtle" id="crop-shot" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 3v14h14M3 7h14v14"/></svg>裁剪</button>
+        <div id="manual-end" class="manual-tools"></div><button class="text-button" type="button" id="more-tools">更多工具</button>
+      </div>
+      <div id="free-actions" class="free-actions" hidden><button class="subtle" type="button" id="free-add">＋ 添加素材</button><button class="subtle" type="button" id="save-template">存为模板</button><button class="subtle" type="button" id="free-drafts">草稿箱</button></div>
+      <p class="status" id="swap-status" role="status" hidden></p>
+      <button class="text-button" id="edit-titles" type="button" hidden>替换文字</button>
+      <p class="hint" id="assets" hidden></p>
+    </section>
+    <div id="ai-panel"><div id="ai-scroll"><div class="conversation" id="conversation" aria-live="polite"></div>
+    <section class="queue" id="queue" aria-label="剪辑指令队列" hidden>
+      <p class="hint" id="queue-summary" role="status"></p>
+      <ol id="queue-list"></ol>
+    </section>
+    <section class="replacement" id="replacement" aria-labelledby="replacement-title" hidden>
+      <h2 id="replacement-title" tabindex="-1">待确认的替换</h2>
+      <ul id="replacement-slots"></ul>
+      <div class="actions">
+        <button class="subtle" type="button" data-replacement="discard">取消</button>
+        <button class="accent" type="button" data-replacement="apply">应用替换</button>
+      </div>
+    </section>
+    </div>
+    <div class="editor-message" id="editor-message" hidden><span id="editor-message-text"></span><button class="text-button" type="button" id="editor-history">记录</button></div>
+<div class="compose-wrap">
+      <p class="status" id="status" role="status" hidden></p>
+      <form class="composer" id="composer">
+        <button type="button" id="scope-label" class="text-button" hidden></button>
+        <label class="sr-only" for="prompt">参考视频链接或剪辑指令</label>
+        <textarea id="prompt" placeholder="粘贴参考链接，或说说怎么剪…" rows="2" maxlength="1800" autocapitalize="off" autocorrect="off"></textarea>
+        <div class="composer-footer">
+          <button class="icon attach" id="attach" type="button" aria-label="选择照片或视频" title="选择照片或视频"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></button>
+          <button class="icon more-add" id="more-add" type="button" aria-label="更多添加选项" title="更多添加选项" aria-haspopup="dialog"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h1m5.5 0h1m5.5 0h1"/></svg></button>
+          <button class="text-button help-trigger" id="help" type="button" aria-haspopup="dialog">
+            <span class="help-mark" aria-hidden="true">?</span> 怎么说
+          </button>
+          <button class="icon" id="voice" type="button" aria-label="语音输入" title="语音输入"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="3" width="6" height="12" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3m-4 0h8"/></svg></button><button class="send" id="send" type="submit" aria-label="发送" title="发送"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 19V5m-6 6 6-6 6 6"/></svg></button>
+        </div>
+      </form>
+      <button class="text-button" id="xiaohongshu-login" type="button" hidden>打开小红书并登录</button>
+      <button class="text-button" id="local-reference" type="button" hidden>上传参考视频</button>
+      <button class="text-button" id="connect-model" type="button" hidden>配置剪辑模型</button>
+    </div>
+    </div><section id="shortcuts" class="shortcuts" aria-labelledby="shortcuts-title">
+      <h2 id="shortcuts-title">剪辑示例</h2>
+      <div class="shortcut-grid">
+        <button type="button" class="shortcut" data-help-example="自动识别字幕" aria-haspopup="dialog"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="3"/><path d="M7 12h4m3 0h3M7 15h7"/></svg>自动字幕</button>
+        <button type="button" class="shortcut" data-help-example="关键帧" aria-haspopup="dialog"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m12 4 8 8-8 8-8-8Z"/></svg>关键帧</button>
+        <button type="button" class="shortcut" data-help-example="画中画" aria-haspopup="dialog"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="3"/><rect x="12" y="11" width="6" height="5" rx="1"/></svg>画中画</button>
+        <button type="button" class="shortcut" data-help-example aria-haspopup="dialog"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M9.5 9a2.5 2.5 0 1 1 3.5 2.3c-.7.3-1 .8-1 1.7m0 3h.01"/></svg>全部示例</button>
+      </div>
+    </section>
+    </div>
+    <section id="reference-tasks" class="reference-tasks" aria-labelledby="reference-tasks-title" hidden>
+      <h1 id="reference-tasks-title" tabindex="-1">剪辑中</h1>
+      <p id="reference-tasks-status" class="status" role="status" hidden></p>
+      <div id="reference-tasks-empty" class="reference-empty">
+        <p>暂无剪辑任务</p>
+        <button id="reference-create" class="subtle" type="button">去 AI 创作</button>
+      </div>
+      <ul id="reference-task-list" class="reference-task-list"></ul>
+      <span id="reference-announcement" class="sr-only" role="status"></span>
+    </section>
+  </main>
+  <nav class="home-nav" id="home-nav" aria-label="工作台导航">
+    <button class="nav-item" id="nav-create" type="button" aria-current="page"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v6m0 6v6M3 12h6m6 0h6m-9-3 3 3-3 3-3-3Z"/></svg>AI 创作</button>
+    <button class="nav-item" id="nav-reference" type="button"><span class="nav-task-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3 2"/></svg><span class="nav-dot" id="reference-dot" hidden></span></span>剪辑中</button>
+    <button class="nav-item" id="start-template" type="button" aria-haspopup="dialog"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="4" width="16" height="16" rx="3"/><path d="M4 10h16m-9 3 4 2.5-4 2.5Z"/></svg>模板</button>
+    <button class="nav-item" id="drafts" type="button" aria-haspopup="dialog"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3.5 7a2 2 0 0 1 2-2h4l2 2h7a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2h-13a2 2 0 0 1-2-2Z"/></svg>草稿箱</button>
+  </nav>
+  <div class="submission-toast" id="submission-toast" hidden>
+    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m5 12 4 4L19 6"/></svg>
+    <p id="submission-notice" role="status"></p>
+    <button id="dismiss-submission" type="button" aria-label="关闭提示">×</button>
+  </div>
+  <dialog id="trial-dialog" aria-labelledby="trial-dialog-title">
+    <div class="trial-dialog-heading"><strong id="trial-dialog-title">试剪预览</strong><button type="button" id="trial-back" class="subtle">关闭</button></div>
+    <div class="trial-bar"><button type="button" id="trial-change" class="subtle">改动镜头</button><button type="button" id="trial-full" class="subtle">整片连看</button><button type="button" id="trial-compare" class="subtle">看原稿</button></div>
+    <div class="trial-picture"><video id="trial-player" playsinline preload="auto" aria-label="试剪预览"></video><button class="preview-play" type="button" id="trial-play" aria-label="播放试剪" hidden>▶</button><div id="trial-inline-player" hidden></div><p id="trial-no-video" hidden>这次试剪没有可播放的画面。</p></div>
+    <div class="trial-dialog-time"><span id="trial-clock">00:00 / 00:00</span><span id="trial-scope">试剪</span></div>
+    <input id="trial-seek" aria-label="试剪播放进度" type="range" min="0" max="0" value="0" step=".01">
+    <div class="trial-dialog-footer"><button type="button" id="trial-revise" class="subtle">继续提要求</button><button type="button" id="trial-apply" class="accent">应用试剪</button></div>
+  </dialog>
+  <dialog id="more-tools-dialog" aria-labelledby="more-tools-title"><div class="dialog-heading"><h2 id="more-tools-title">更多剪辑工具</h2><button class="icon close" type="button" aria-label="关闭">×</button></div><div id="more-tools-list"></div></dialog>
+  <dialog id="manual-dialog" aria-labelledby="manual-title">
+    <div class="dialog-heading"><h2 id="manual-title"></h2><button class="icon close" type="button" aria-label="关闭">×</button></div>
+    <form id="manual-form" class="settings-form"><div id="manual-fields"></div><p class="status" id="manual-status" hidden></p><div class="actions dialog-footer"><button class="subtle close" type="button">取消</button><button class="accent" type="submit">应用</button></div></form>
+  </dialog>
+  <dialog id="queue-edit-dialog" aria-labelledby="queue-edit-title">
+    <div class="dialog-heading"><h2 id="queue-edit-title">修改剪辑指令</h2><button class="icon close" aria-label="关闭" type="button">×</button></div>
+    <form id="queue-edit-form">
+      <label class="sr-only" for="queue-text">剪辑指令</label>
+      <textarea id="queue-text" rows="4" maxlength="1800" required></textarea>
+      <p class="status" id="queue-edit-status" role="status" hidden></p>
+      <div class="actions dialog-footer"><button class="subtle close" type="button">取消</button><button class="accent" type="submit">保存修改</button></div>
+    </form>
+  </dialog>
+  <dialog id="drafts-dialog" class="wide-dialog" aria-labelledby="drafts-title">
+    <div class="dialog-heading"><h2 id="drafts-title">草稿箱</h2><button class="text-button" id="draft-model">模型设置</button><button class="icon close" aria-label="返回" type="button">‹</button></div>
+    <nav class="draft-tabs" aria-label="草稿分类"><button type="button" id="draft-videos" aria-pressed="true">视频</button><button type="button" id="draft-jobs">剪辑中</button><button type="button" id="draft-templates">我的模板</button><button type="button" id="draft-trash">最近删除</button></nav>
+    <p class="hint" id="drafts-storage" hidden>作品自动保存到运行 Nous Cut 的电脑。</p>
+    <p class="status" id="drafts-status" role="status" hidden></p>
+    <div class="draft-grid" id="draft-list"></div>
+    <div id="drafts-empty" class="empty-state" hidden><strong>还没有草稿</strong><p class="hint">上传素材或打开模板后，作品会出现在这里。</p></div>
+    <div class="actions dialog-footer"><button class="accent" id="new-draft" type="button">新建作品</button></div>
+  </dialog>
+  <dialog id="draft-manage-dialog" aria-labelledby="draft-manage-title">
+    <div class="dialog-heading"><h2 id="draft-manage-title">管理草稿</h2><button class="icon close" aria-label="返回" type="button">‹</button></div>
+    <div class="detail-cover"><img id="draft-manage-cover" alt="草稿封面"><small id="draft-manage-duration"></small></div>
+    <form id="draft-manage-form" class="settings-form"><label>作品名称<input id="draft-manage-name" maxlength="60" required></label><p class="status" id="draft-manage-status" hidden></p><div class="actions dialog-footer"><button type="submit" class="subtle">保存名称</button><button type="button" id="draft-manage-edit" class="accent">继续编辑</button></div><button type="button" id="draft-manage-delete" class="subtle danger">删除草稿</button></form>
+  </dialog>
+  <dialog id="rename-dialog" aria-labelledby="rename-title">
+    <div class="dialog-heading"><h2 id="rename-title">修改草稿名称</h2><button class="icon close" aria-label="关闭" type="button">×</button></div>
+    <form class="settings-form" id="rename-form">
+      <label>作品名称<input name="name" maxlength="60" required></label>
+      <p class="status" id="rename-status" role="status" hidden></p>
+      <div class="actions model-actions"><button class="accent" type="submit">保存名称</button></div>
+    </form>
+  </dialog>
+  <dialog id="delete-dialog" aria-labelledby="delete-title">
+    <div class="dialog-heading"><h2 id="delete-title">删除草稿？</h2><button class="icon close" aria-label="关闭" type="button">×</button></div>
+    <p id="delete-label"></p>
+    <p class="hint" id="delete-detail">草稿会移入最近删除，可在草稿箱恢复。</p>
+    <p class="status" id="delete-status" role="status" hidden></p>
+    <div class="actions dialog-footer"><button class="subtle close" type="button">取消</button><button class="danger subtle" id="delete-draft" type="button">删除草稿</button></div>
+  </dialog>
+  <dialog id="export-dialog" aria-labelledby="export-title">
+    <div class="dialog-heading"><h2 id="export-title">导出视频</h2><button class="icon close" aria-label="关闭" type="button">×</button></div>
+    <div class="detail-cover" id="export-cover-wrap"><img id="export-cover" alt="作品封面"><small id="export-duration"></small></div>
+    <div id="export-progress" hidden><progress aria-label="正在生成视频"></progress><p class="hint">正在导出视频…</p></div>
+    <form class="settings-form" id="export-form">
+      <label>画面清晰度<select name="resolution">
+        <option value="480">480p</option><option value="720">720p</option><option value="1080">1080p（推荐）</option>
+        <option value="1440">2K</option><option value="2160">4K</option>
+      </select></label>
+      <p class="hint" id="export-size"></p>
+      <details class="export-details">
+        <summary>帧率和码率</summary>
+        <div class="export-grid">
+          <label>帧率<select name="fps"><option>24</option><option>25</option><option>30</option><option>50</option><option>60</option><option>120</option></select></label>
+          <label>码率<select name="bitrate"><option value="low">较低</option><option value="recommended">推荐</option><option value="high">较高</option></select></label>
+        </div>
+        <p class="hint">帧率决定每秒画面数。码率越高，视频文件通常越大。</p>
+      </details>
+      <div class="export-switches">
+        <label class="switch-row"><span><strong>智能 HDR</strong><small>保留 HDR 素材的亮部，普通素材自动转换后导出。</small></span><input type="checkbox" role="switch" name="hdr"></label>
+        <label class="switch-row"><span><strong>AI 超清画质</strong><small id="enhance-hint">当前服务尚未启用超清模型。</small></span><input type="checkbox" role="switch" name="enhance" disabled></label>
+      </div>
+      <p class="status" id="export-status" role="status" hidden></p>
+      <div class="actions dialog-footer">
+        <button class="subtle" id="save-export" type="button">保存设置</button>
+        <button class="subtle" id="edit-export" type="button" hidden>调整设置</button>
+        <button class="subtle" id="export-template" type="button">存为模板</button>
+        <button class="accent" id="export-submit" type="submit">生成 MP4</button>
+        <a class="accent" id="download" hidden download="Nous-Cut.mp4">下载视频</a>
+      </div>
+    </form>
+  </dialog>
+  <dialog id="help-dialog" class="wide-dialog help-dialog" aria-labelledby="help-title">
+    <div class="dialog-heading"><h2 id="help-title">怎么和 AI 说</h2><button class="icon close" aria-label="关闭" type="button">×</button></div>
+    <p class="hint" id="help-context">说清楚哪一段、怎么改、想要什么效果。</p>
+    <label class="sr-only" for="help-search">搜索功能或效果</label>
+    <div class="search-field">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.7" cy="10.7" r="5.7"/><path d="m15 15 4 4"/></svg>
+      <input type="search" id="help-search" class="help-search" placeholder="搜索效果，如关键帧、画中画">
+    </div>
+    <label class="hint"><input id="help-available" type="checkbox"> 只看当前作品可用</label>
+    <div class="help-tabs" id="help-tabs" aria-label="示例分类"></div>
+    <div class="help-layout">
+      <div class="help-index" id="help-index" aria-label="剪辑效果"></div>
+      <section class="help-example" id="help-example" aria-live="polite" aria-label="当前示例"></section>
+    </div>
+  </dialog>
+  <input id="reference-file" type="file" accept="video/*" hidden>
+  <input id="asset-file" type="file" accept="image/*,video/*,audio/*" multiple hidden>
+  <dialog id="reference-consent" aria-labelledby="reference-consent-title" aria-describedby="reference-consent-message">
+    <div class="dialog-heading"><h2 id="reference-consent-title">授权访问第三方网站</h2></div>
+    <p id="reference-consent-message"></p>
+    <div class="actions dialog-footer">
+      <button class="subtle close" type="button" autofocus>取消</button>
+      <button class="subtle" id="reference-consent-read" type="button" hidden>同意读取公开视频</button>
+      <button class="accent" id="reference-consent-open" type="button">同意并打开</button>
+    </div>
+  </dialog>
+  <dialog id="attach-dialog" aria-labelledby="attach-title">
+    <div class="dialog-heading"><h2 id="attach-title">添加</h2><button class="icon close" aria-label="关闭" type="button">×</button></div>
+    <div class="choices">
+      <button class="choice" type="button" id="choose-reference">上传参考视频</button>
+      <button class="choice" type="button" id="choose-template">使用模板</button>
+      <button class="choice" type="button" id="choose-assets">从文件导入素材</button>
+    </div>
+  </dialog>
+  <dialog id="template-dialog" aria-labelledby="template-title">
+    <div class="dialog-heading"><h2 id="template-title">我的模板</h2><button class="icon close" aria-label="关闭" type="button">×</button></div>
+    <p class="status" id="template-status" role="status" hidden></p>
+    <div class="choices" id="template-choices"></div>
+    <p class="hint" id="template-empty" hidden>在编辑器中选择「存为模板」即可再次使用。</p><div class="actions dialog-footer"><button class="subtle" type="button" id="template-import">导入参考视频</button></div>
+  </dialog>
+  <dialog id="fill-dialog" aria-labelledby="fill-title">
+    <div class="dialog-heading"><h2 id="fill-title">填入素材</h2><button class="icon close" aria-label="关闭" type="button">×</button></div>
+    <p class="hint fill-range" id="fill-range" hidden></p>
+    <div class="fill-toolbar">
+      <button class="subtle" type="button" id="fill-upload">＋ 选择照片或视频</button>
+      <button class="text-button" type="button" id="fill-from-here">从这里批量替换</button>
+    </div>
+    <input id="fill-file" type="file" accept="image/*,video/*" multiple hidden>
+    <p class="status" id="fill-status" role="status" hidden></p>
+    <div class="fill-grid" id="fill-choices" aria-label="草稿素材"></div>
+    <div class="fill-tray" id="fill-actions" hidden>
+      <div class="fill-picked" id="fill-picked" aria-label="已选素材"></div>
+      <div class="fill-next">
+        <p class="hint" id="fill-count" aria-live="polite"></p>
+        <button class="accent" type="button" id="fill-apply">下一步</button>
+      </div>
+    </div>
+  </dialog>
+  <dialog id="crop-dialog" aria-labelledby="crop-title">
+    <div class="dialog-heading"><h2 id="crop-title">裁剪画面</h2><button class="icon close" aria-label="关闭" type="button">×</button></div>
+    <form class="settings-form crop-form" id="crop-form">
+      <div id="crop-frame" class="crop-frame">
+        <img id="crop-image" alt="当前素材取景预览">
+        <div id="crop-area" aria-hidden="true"></div>
+      </div>
+      <label>缩放 <input name="scale" type="range" min="1" max="3" step="0.01" value="1"></label>
+      <label>横向位置 <input name="x" type="range" min="0" max="100" value="50"></label>
+      <label>纵向位置 <input name="y" type="range" min="0" max="100" value="50"></label>
+      <p class="status" id="crop-status" role="status" hidden></p>
+      <div class="actions dialog-footer">
+        <button class="subtle" id="crop-reset" type="button">重置</button>
+        <button class="accent" type="submit">应用裁剪</button>
+      </div>
+    </form>
+  </dialog>
+  <dialog id="titles-dialog" aria-labelledby="titles-title">
+    <div class="dialog-heading"><h2 id="titles-title">替换文字</h2><button class="icon close" aria-label="关闭" type="button">×</button></div>
+    <p class="hint" id="reference-title-hint" hidden>可以单独改文字。生成预览时会按原位置和相近的字形重绘。</p>
+    <form class="settings-form" id="title-form">
+      <label>选择文字<select id="title-selection"></select></label>
+      <label>内容<textarea id="title-content" rows="4"></textarea></label>
+      <p class="status" id="title-status" role="status" hidden></p>
+      <div class="actions model-actions"><button class="accent" type="submit">保存文字</button></div>
+    </form>
+  </dialog>
+  <dialog id="settings-dialog" aria-labelledby="settings-title">
+    <div class="dialog-heading"><h2 id="settings-title">模型设置</h2><button class="icon close" aria-label="关闭" type="button">×</button></div>
+    <form class="settings-form" id="model-form">
+      <p class="hint" id="model-busy" role="status" hidden>当前操作完成后，可以修改模型设置。</p>
+      <label>接口地址<input name="endpoint" type="url" required placeholder="https://供应商地址/v1" autocapitalize="off" spellcheck="false"></label>
+      <label>API Key<input name="key" type="password" autocomplete="off" placeholder="本地无认证接口可留空"></label>
+      <div class="actions">
+        <button type="button" class="subtle" id="fetch-models">获取模型</button>
+        <button type="button" class="text-button" id="manual-models" hidden>手动输入</button>
+      </div>
+      <label>剪辑模型<input name="edit" maxlength="150" autocapitalize="off" spellcheck="false" placeholder="支持工具调用"></label>
+      <label>视觉模型（可选）<input name="vision" maxlength="150" autocapitalize="off" spellcheck="false" placeholder="支持图片输入，可用同一模型"></label>
+      <p class="hint">拆镜时会把参考抽帧发给视觉模型。密钥仅保留在当前服务会话。</p>
+      <p class="status" id="model-status" role="status" hidden></p>
+      <div class="actions model-actions">
+        <button type="button" class="subtle" data-test="edit">测试剪辑</button>
+        <button type="button" class="subtle" data-test="vision">测试视觉</button>
+        <button type="submit" class="accent">保存</button>
+      </div>
+    </form>
+  </dialog>
+</body>
+</html>

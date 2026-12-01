@@ -1,0 +1,4 @@
+"NSMicrophoneUsageDescription" = "O Nous Cut usa o microfone para entrada por voz.";
+"NSPhotoLibraryAddUsageDescription" = "O Nous Cut salva os projetos exportados na fototeca.";
+"NSPhotoLibraryUsageDescription" = "O Nous Cut acessa sua fototeca para você escolher fotos e vídeos para editar.";
+"NSSpeechRecognitionUsageDescription" = "O Nous Cut transforma sua fala em instruções de edição.";

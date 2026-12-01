@@ -1,0 +1,4 @@
+"NSMicrophoneUsageDescription" = "Nous Cut 需要麦克风进行语音输入。";
+"NSPhotoLibraryAddUsageDescription" = "Nous Cut 将你导出的作品保存到相册。";
+"NSPhotoLibraryUsageDescription" = "Nous Cut 需要浏览相册，以便选取照片和视频进行剪辑。";
+"NSSpeechRecognitionUsageDescription" = "Nous Cut 将你说的话转换为剪辑指令。";

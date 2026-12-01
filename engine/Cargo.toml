@@ -1,0 +1,37 @@
+[package]
+name = "nous-cut-engine"
+version = "0.3.0"
+edition = "2024"
+license = "AGPL-3.0-or-later"
+publish = false
+
+[workspace]
+
+[lib]
+crate-type = ["staticlib", "rlib"]
+
+[dependencies]
+concat-api = { path = "../third_party/concat/src/crates/concat-api", features = ["schema"] }
+concat-core = { path = "../third_party/concat/src/crates/concat-core" }
+concat-doc = { path = "../third_party/concat/src/crates/concat-doc" }
+concat-host = { path = "../third_party/concat/src/crates/concat-host" }
+concat-export = { path = "../third_party/concat/src/crates/concat-export" }
+concat-media = { path = "../third_party/concat/src/crates/concat-media" }
+concat-vision = { path = "../third_party/concat/src/crates/concat-vision", features = ["infer"] }
+concat-speech = { path = "../third_party/concat/src/crates/concat-speech", features = ["isolate", "beats", "chatterbox"] }
+serde = { version = "1", features = ["derive"] }
+schemars = "1"
+serde_json = { version = "1", features = ["float_roundtrip"] }
+png = "0.17"
+ort = { version = "=2.0.0-rc.13", default-features = false }
+
+[patch.crates-io]
+whisper-rs-sys = { path = "../third_party/concat/src/patches/whisper-rs-sys" }
+wgpu-hal = { path = "../third_party/concat/src/patches/wgpu-hal" }
+
+[dev-dependencies]
+tempfile = "3"
+
+[profile.release]
+lto = "thin"
+

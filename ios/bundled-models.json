@@ -1,0 +1,159 @@
+[
+  {
+    "source": "engine/models/bundled/vitmatte-small-composition-1k.onnx",
+    "destination": "cutout-models/vitmatte-small-composition-1k.onnx",
+    "standard": true,
+    "bytes": 103885865,
+    "sha256": "bf28d2e0be2c073286e88d60ad649d7123da2749a2d99133fd1098d5887e0225"
+  },
+  {
+    "source": "engine/models/bundled/rvm-mobilenetv3.onnx",
+    "destination": "cutout-models/rvm-mobilenetv3.onnx",
+    "standard": true,
+    "bytes": 14975696,
+    "sha256": "88d4531297118f595bf2fd60f6f566aec2e559393802d1f436c380f0cbbd2828"
+  },
+  {
+    "source": "engine/models/bundled/isnet-general-use.onnx",
+    "destination": "cutout-models/isnet-general-use.onnx",
+    "bytes": 178648008,
+    "sha256": "60920e99c45464f2ba57bee2ad08c919a52bbf852739e96947fbb4358c0d964a"
+  },
+  {
+    "source": "engine/models/bundled/slimsam-77-encoder.onnx",
+    "destination": "cutout-models/slimsam-77-encoder.onnx",
+    "standard": true,
+    "bytes": 23276014,
+    "sha256": "9f8433273a6750b587779baa0cf5508111001bf7e7acfcf585d370139fd366d0"
+  },
+  {
+    "source": "engine/models/bundled/slimsam-77-decoder.onnx",
+    "destination": "cutout-models/slimsam-77-decoder.onnx",
+    "standard": true,
+    "bytes": 16557892,
+    "sha256": "f4514391764fbd56e08e119060d874ecd7d52994bfb1968af159e12d4943b5bb"
+  },
+  {
+    "source": "engine/models/bundled/realesr-general-x4v3.onnx",
+    "destination": "cutout-models/realesr-general-x4v3.onnx",
+    "bytes": 4866417,
+    "sha256": "1940a93ee08283a0a7286183186357b1688fe9fa8ede74604b424586aaddf112"
+  },
+  {
+    "source": "engine/models/bundled/spleeter-2stems-vocals.fp16.onnx",
+    "destination": "cutout-models/spleeter-2stems-vocals.fp16.onnx",
+    "bytes": 19681017,
+    "sha256": "24cef84aedcd1fe87c0b743ef3370ad34dc1fabf6c9014d6128a75a538c7b668"
+  },
+  {
+    "source": "engine/models/bundled/spleeter-2stems-accompaniment.fp16.onnx",
+    "destination": "cutout-models/spleeter-2stems-accompaniment.fp16.onnx",
+    "bytes": 19681024,
+    "sha256": "d14cea55793cc531a5875f5f4da08207d1c5ab9292e8e0099a104eecb014fcc0"
+  },
+  {
+    "source": "engine/models/bundled/chatterbox-turbo-tokenizer.json",
+    "destination": "tts-models/chatterbox-turbo-q8/tokenizer.json",
+    "bytes": 3562272,
+    "sha256": "3f04e34bea22f9144d1a19151154095bc9ce0430bf421304f5797e716288a906"
+  },
+  {
+    "source": "engine/models/bundled/chatterbox-turbo-embed_tokens_quantized.onnx",
+    "destination": "tts-models/chatterbox-turbo-q8/onnx/embed_tokens_quantized.onnx",
+    "bytes": 2887,
+    "sha256": "0efe1bc01c2c48a98425a74444fd9887924d887f922c2722a6ec961ebb9e1db6"
+  },
+  {
+    "source": "engine/models/bundled/chatterbox-turbo-language_model_quantized.onnx",
+    "destination": "tts-models/chatterbox-turbo-q8/onnx/language_model_quantized.onnx",
+    "bytes": 279670,
+    "sha256": "0b40581277e30b7034331ec8c3ad47ed71d321f015b387a95221e54e2fcbfde8"
+  },
+  {
+    "source": "engine/models/bundled/chatterbox-turbo-speech_encoder_quantized.onnx",
+    "destination": "tts-models/chatterbox-turbo-q8/onnx/speech_encoder_quantized.onnx",
+    "bytes": 1205728,
+    "sha256": "5b6f15870a43cf97892df86fc550a0ef4763522d527cde72b2a4316f80a34de4"
+  },
+  {
+    "source": "engine/models/bundled/chatterbox-turbo-conditional_decoder_quantized.onnx",
+    "destination": "tts-models/chatterbox-turbo-q8/onnx/conditional_decoder_quantized.onnx",
+    "bytes": 2202035,
+    "sha256": "2af3b150196d9d559cd3c91e03da80eb27a466032369dc2b57ea729cddad3ebb"
+  },
+  {
+    "source": "engine/models/bundled/chatterbox-turbo-embed_tokens_quantized.onnx_data",
+    "destination": "tts-models/chatterbox-turbo-q8/onnx/embed_tokens_quantized.onnx_data",
+    "bytes": 67297376,
+    "sha256": "9025d04c124899823124b1d7bb7069b1f535fb8a6c2d88f97520eb6fecced986"
+  },
+  {
+    "source": "engine/models/bundled/chatterbox-turbo-conditional_decoder_quantized.onnx_data",
+    "destination": "tts-models/chatterbox-turbo-q8/onnx/conditional_decoder_quantized.onnx_data",
+    "bytes": 326548688,
+    "sha256": "4918ca09e05e41d2b4aa1ace6201d1cd911ffc58a42801002bab177d495cfe0a"
+  },
+  {
+    "source": "engine/models/bundled/chatterbox-turbo-speech_encoder_quantized.onnx_data",
+    "destination": "tts-models/chatterbox-turbo-q8/onnx/speech_encoder_quantized.onnx_data",
+    "bytes": 354676576,
+    "sha256": "d59861fb55e806fbeee731da9d4f8ff819fb5735de5d15e262d902594ee4dbb6"
+  },
+  {
+    "source": "engine/models/bundled/chatterbox-turbo-language_model_quantized.onnx_data",
+    "destination": "tts-models/chatterbox-turbo-q8/onnx/language_model_quantized.onnx_data",
+    "bytes": 367962860,
+    "sha256": "ec9945df36cb5d131d46688f2609fd715fbfcb0b8ee9681af5c84118de2d55a2"
+  },
+  {
+    "source": "engine/models/bundled/ggml-tiny.en.bin",
+    "destination": "whisper-models/ggml-tiny.en.bin",
+    "bytes": 77704715,
+    "sha256": "921e4cf8686fdd993dcd081a5da5b6c365bfde1162e72b08d75ac75289920b1f"
+  },
+  {
+    "source": "engine/models/bundled/ggml-tiny.bin",
+    "destination": "whisper-models/ggml-tiny.bin",
+    "bytes": 77691713,
+    "sha256": "be07e048e1e599ad46341c8d2a135645097a538221678b7acdd1b1919c6e1b21"
+  },
+  {
+    "source": "engine/models/bundled/ggml-base.en.bin",
+    "destination": "whisper-models/ggml-base.en.bin",
+    "bytes": 147964211,
+    "sha256": "a03779c86df3323075f5e796cb2ce5029f00ec8869eee3fdfb897afe36c6d002"
+  },
+  {
+    "source": "engine/models/bundled/ggml-base.bin",
+    "destination": "whisper-models/ggml-base.bin",
+    "standard": true,
+    "bytes": 147951465,
+    "sha256": "60ed5bc3dd14eea856493d334349b405782ddcaf0028d4b5df4088345fba2efe"
+  },
+  {
+    "source": "engine/models/bundled/ggml-small.en.bin",
+    "destination": "whisper-models/ggml-small.en.bin",
+    "bytes": 487614201,
+    "sha256": "c6138d6d58ecc8322097e0f987c32f1be8bb0a18532a3f88f734d1bbf9c41e5d"
+  },
+  {
+    "source": "engine/models/bundled/ggml-small.bin",
+    "destination": "whisper-models/ggml-small.bin",
+    "bytes": 487601967,
+    "sha256": "1be3a9b2063867b937e64e2ec7483364a79917e157fa98c5d94b5c1fffea987b"
+  },
+  {
+    "source": "engine/models/lama_fp32.onnx",
+    "destination": "lama_fp32.onnx",
+    "standard": true,
+    "bytes": 208044816,
+    "sha256": "1faef5301d78db7dda502fe59966957ec4b79dd64e16f03ed96913c7a4eb68d6"
+  },
+  {
+    "source": "engine/models/migan_pipeline_v2.onnx",
+    "destination": "migan_pipeline_v2.onnx",
+    "standard": true,
+    "bytes": 28079181,
+    "sha256": "6f1f3530a1a2324b19752018ce756088b07973cda8d7d890034ace5c8a48c40b"
+  }
+]
